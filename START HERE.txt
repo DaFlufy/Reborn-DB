@@ -1,0 +1,36 @@
+REBORN DB - a fan-made database for Brave Frontier: Reborn
+===========================================================
+
+What you need
+-------------
+Node.js (free). Download the "LTS" version from https://nodejs.org and install it
+with the default options. You only do this once.
+
+How to start it
+---------------
+1. Unzip this whole folder somewhere permanent (for example your Desktop or Documents).
+   Don't run it from inside the zip.
+2. Double-click "Start Reborn DB.bat".
+   - The first time, it checks Reborn for new units and art, then opens
+     http://localhost:5173 in your browser.
+   - If Windows SmartScreen warns about the file, choose "More info" > "Run anyway".
+3. Keep the black window open while you use the site. Close it to stop Reborn DB.
+
+Every time you start it, it updates itself with new units, items and art from Reborn.
+
+Your data
+---------
+Your collection, teams and tier lists are saved in your browser, on your PC only.
+Always use the address http://localhost:5173 - a different address shows an empty collection.
+Use "Export" on My Collection (and on My tier lists) to back them up.
+
+If a friend sends you their collection or a tier list export, use "Import" on the same page.
+
+Pages
+-----
+Units, My Collection, Team Builder, Squad Spark, Arena, Materials, Tier List,
+Banners, Spheres, Items and Rankings. See README.md for details.
+
+Data and art come from Brave Frontier: Reborn (rebornbf.com). Brave Frontier (c) Alim/gumi.
+Unit move speeds come from the Brave Frontier Wiki (bravefrontierglobal.fandom.com, CC BY-SA).
+Unofficial, non-commercial fan tool.

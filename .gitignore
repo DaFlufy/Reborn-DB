@@ -1,0 +1,4 @@
+.cache/
+share/
+.claude/
+node_modules/

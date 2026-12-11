@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reborn DB</title>
+  <link rel="stylesheet" href="style.css">
+  <script>try { const t = localStorage.getItem('rebornDb.theme'); if (t && t !== 'reborn') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">Reborn<span>DB</span></a>
+    <nav>
+      <a href="#/" data-nav="units">Units</a>
+      <a href="#/collection" data-nav="collection">My Collection</a>
+      <a href="#/team" data-nav="team">Team Builder</a>
+      <a href="#/spark" data-nav="spark">Squad Spark</a>
+      <a href="#/arena" data-nav="arena">Arena</a>
+      <a href="#/materials" data-nav="materials">Materials</a>
+      <a href="#/tiers" data-nav="tiers">Tier List</a>
+      <a href="#/banners" data-nav="banners">Banners</a>
+      <a href="#/spheres" data-nav="spheres">Spheres</a>
+      <a href="#/items" data-nav="items">Items</a>
+      <a href="#/rankings" data-nav="rankings">Rankings</a>
+    </nav>
+    <label class="theme-pick">Theme
+      <select id="theme">
+        <option value="reborn">Reborn (black &amp; gold)</option>
+        <option value="xbox">Original Xbox</option>
+        <option value="gamecube">GameCube</option>
+        <option value="playstation">PlayStation</option>
+      </select>
+    </label>
+    <span class="version" id="version"></span>
+  </header>
+  <main id="app"><div class="loading">Loading game data…</div></main>
+  <footer>
+    Data and art from <a href="https://rebornbf.com" target="_blank" rel="noopener">Brave Frontier: Reborn</a> (rebornbf.com).
+    Brave Frontier © Alim/gumi. Unofficial, non-commercial fan tool.<br>
+    Unit move speeds from the <a href="https://bravefrontierglobal.fandom.com" target="_blank" rel="noopener">Brave Frontier Wiki</a> (CC BY-SA).
+  </footer>
+  <script src="app.js"></script>
+  <script src="team.js"></script>
+  <script src="spark.js"></script>
+  <script src="tiers.js"></script>
+  <script src="materials.js"></script>
+  <script src="quickadd.js"></script>
+</body>
+</html>
