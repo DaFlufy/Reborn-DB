@@ -28,7 +28,7 @@ If a friend sends you their collection or a tier list export, use "Import" on th
 
 Pages
 -----
-Units, My Collection, Team Builder, Squad Spark, Arena, Materials, Tier List,
+Units, My Collection, Team Builder, Spark Squad, Arena, Materials, Tier List,
 Banners, Spheres, Items and Rankings. See README.md for details.
 
 Data and art come from Brave Frontier: Reborn (rebornbf.com). Brave Frontier (c) Alim/gumi.

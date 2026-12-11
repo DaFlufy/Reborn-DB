@@ -14,7 +14,7 @@ const store = {
 };
 
 // Melee move speed type (1 slowest - 5 fastest) per unit. Reborn's data doesn't include it, so you set it
-// once per unit (on the Squad Spark or Arena page) and every placement tool uses it.
+// once per unit (on the Spark Squad or Arena page) and every placement tool uses it.
 const MoveSpeed = {
   all: null,
   get(unitId) { this.all ||= store.get(SPEED_KEY, {}); return this.all[unitId]; },
@@ -35,7 +35,7 @@ const Team = {
   slots: Array(6).fill(null), // { form, type, imp, sph: [id|null, id|null], ov: {}, base: { hp?, atk?, def?, rec? } }
   active: 0,
   arena: { attack: 'sbb', window: 3, speed: 3, teleport: 20, pos: null }, // pos: position index (A-E) per Arena unit, or null
-  spark: { v: 4, goal: 'damage', attack: 'sbb', assist: 'off', window: 1, frameDelay: 0, teleport: 39, tele: {}, speed: 3, pos: null, order: null, att: {}, lock: {} }, // Squad Spark (regular quests, 6 units)
+  spark: { v: 4, goal: 'damage', attack: 'sbb', assist: 'off', window: 1, frameDelay: 0, teleport: 39, tele: {}, speed: 3, pos: null, order: null, att: {}, lock: {} }, // Spark Squad (regular quests, 6 units)
   load() {
     const t = store.get(TEAM_KEY, null);
     if (t) {
@@ -197,7 +197,7 @@ function viewTeam() {
   ensureTeam();
   $app.innerHTML = `
     <h1>Team builder</h1>
-    <p class="muted">Pick a slot, then a unit. Stats include max imps (toggle per unit), leader and friend leader skills, Extra Skills and spheres. Your team is also used by the <a href="#/spark" class="link">Squad Spark</a> and <a href="#/arena" class="link">Arena</a> tabs.</p>
+    <p class="muted">Pick a slot, then a unit. Stats include max imps (toggle per unit), leader and friend leader skills, Extra Skills and spheres. Your team is also used by the <a href="#/spark" class="link">Spark Squad</a> and <a href="#/arena" class="link">Arena</a> tabs.</p>
     <div class="tb">
       <div class="panel tb-search">
         <div class="chips modetabs"><button class="chip ${tb.mode === 'units' ? 'on' : ''}" data-mode="units">Find units</button><button class="chip ${tb.mode === 'spheres' ? 'on' : ''}" data-mode="spheres">Find spheres</button></div>
@@ -208,7 +208,7 @@ function viewTeam() {
           <div class="tb-head"><span id="tb-summary" class="muted"></span>
             <span class="chips" style="margin-left:auto">
               <button class="chip" id="tb-imps-on">Max imps: all</button><button class="chip" id="tb-imps-off">Imps off</button>
-              <button class="chip danger" id="tb-clear">Clear team</button><a class="chip on" href="#/spark">Squad Spark →</a><a class="chip on" href="#/arena">Arena placement →</a>
+              <button class="chip danger" id="tb-clear">Clear team</button><a class="chip on" href="#/spark">Spark Squad →</a><a class="chip on" href="#/arena">Arena placement →</a>
             </span></div>
           <div class="tb-head" style="margin-top:8px">
             <input id="tb-name" class="inp" placeholder="Team name" style="width:170px"><button class="chip" id="tb-save">Save</button>
@@ -554,7 +554,7 @@ function viewArena() {
     <div class="filters">
       <label class="muted">Attack to line up <select id="ar-attack" class="inp">${Object.entries(ATTACK_NAME).map(([k, l]) => `<option value="${k}" ${cfg.attack === k ? 'selected' : ''}>${l}${k === 'sbb' || k === 'ubb' ? ' (or best available)' : ''}</option>`).join('')}</select></label>
       <label class="muted">Spark window <select id="ar-window" class="inp">${[1, 2, 3, 4, 5, 6].map((w) => `<option ${cfg.window === w ? 'selected' : ''}>${w}</option>`).join('')}</select> frames</label>
-      <label class="muted" title="Used for melee units you haven't given their own move speed on the Squad Spark page">Default melee move speed <select id="ar-speed" class="inp">${[1, 2, 3, 4, 5].map((s) => `<option value="${s}" ${cfg.speed === s ? 'selected' : ''}>type ${s}${s === 3 ? ' (default)' : ''}</option>`).join('')}</select></label>
+      <label class="muted" title="Used for melee units you haven't given their own move speed on the Spark Squad page">Default melee move speed <select id="ar-speed" class="inp">${[1, 2, 3, 4, 5].map((s) => `<option value="${s}" ${cfg.speed === s ? 'selected' : ''}>type ${s}${s === 3 ? ' (default)' : ''}</option>`).join('')}</select></label>
       <label class="muted">Teleport time <input id="ar-tp" class="inp" type="number" min="0" max="120" value="${cfg.teleport}" style="width:64px"> frames</label>
       <button class="chip on" id="ar-best">Use best placement</button>
     </div>
@@ -562,7 +562,7 @@ function viewArena() {
     <details class="panel" style="margin-top:16px"><summary class="gold">How this is worked out</summary>
       <ul class="small">
         <li>Every unit fires the chosen attack at the same moment (SBB falls back to BB if a unit has none). Hit timings come from Reborn's data: each attack's start delay plus the frame of every hit.</li>
-        <li>Melee units first walk to the enemy. Walking time depends on squad position, using the original game's frame table (top-left A is closest, middle-right D is furthest). Reborn doesn't publish its own table or move speeds: each unit uses its speed type from the Brave Frontier wiki (or one you set on the <a href="#/spark" class="link">Squad Spark</a> or unit page), and the few units with neither use the default above.</li>
+        <li>Melee units first walk to the enemy. Walking time depends on squad position, using the original game's frame table (top-left A is closest, middle-right D is furthest). Reborn doesn't publish its own table or move speeds: each unit uses its speed type from the Brave Frontier wiki (or one you set on the <a href="#/spark" class="link">Spark Squad</a> or unit page), and the few units with neither use the default above.</li>
         <li>Ranged units attack from where they stand, so their position doesn't matter. Teleporters take the same time from every position.</li>
         <li>A hit sparks when a hit from another unit lands within the spark window. The score is the share of total damage that sparks (each unit's attack counts equally).</li>
         <li>Not modelled: which enemy each unit hits, the Arena AI's targeting and swipe order, and enemy positions. Treat the result as a strong starting point, not a guarantee.</li>

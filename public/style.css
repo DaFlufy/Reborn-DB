@@ -125,7 +125,7 @@ td.num b { color: var(--gold-hi); }
 .mat { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; margin: 4px 8px 4px 0; text-align: center; max-width: 64px; }
 .sources li { margin: 4px 0; }
 .sources li::marker { color: var(--purple); }
-.src-kind { display: inline-block; min-width: 90px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gold); }
+.src-kind { display: inline-block; min-width: 120px; margin-right: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gold); }
 .spread { display: flex; height: 10px; border-radius: 3px; overflow: hidden; width: 160px; background: var(--field); border: 1px solid var(--line); }
 .spread i:nth-child(1) { background: var(--line); } .spread i:nth-child(2) { background: var(--purple-lo); } .spread i:nth-child(3) { background: var(--purple); }
 .spread i:nth-child(4) { background: var(--gold); } .spread i:nth-child(5) { background: var(--gold-hi); }

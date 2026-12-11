@@ -1,5 +1,5 @@
 'use strict';
-// Squad Spark: best squad positions AND tap order for a regular (non-Arena) 6-unit squad.
+// Spark Squad: best squad positions AND tap order for a regular (non-Arena) 6-unit squad.
 // Loaded after team.js; reuses Team, MoveSpeed, arenaAttack, POS_NAME and MOVE_FRAMES from it.
 //
 // Timing rules start from the Brave Frontier wiki's "Frame Data" page and are corrected by real Reborn runs (60 frames = 1 second):
@@ -543,7 +543,7 @@ const SP_REFERENCE = {
     { damage: '279M', name: 'Layout L repeat (400 sparks in game)', pos: [1, 3, 5, 0, 2, 4], tap: [0, 1, 2, 5, 3, 4], observed: [152 / 252, 102 / 210, 128 / 186, 1, 1, 1], crits: [1, 1, 180 / 186, 1, 1, 1], sparks: 400 },
     // Same layout as 'Lilith squad' run again: 108M vs 99M, almost all from crits (Zephyr 132 crits vs 66)
     { damage: '108M', name: 'Lilith squad 3 (443 sparks in game)', units: [['michele-omni', 'ubb'], ['signas-omni', 'sbb'], ['shida-omni', 'sbb'], ['zephyr-omni', 'sbb'], ['loch-omni', 'sbb'], ['lilith-omni', 'sbb']], leads: [0, 5], pos: [5, 1, 0, 4, 2, 3], tap: [0, 4, 2, 3, 1, 5], observed: [171 / 252, 66 / 108, 102 / 210, 84 / 132, 0, 20 / 26], crits: [210 / 252, 1, 70 / 210, 1, 1, 1], sparks: 443 },
-    // Same squad, Squad Spark's pick with Zephyr tapped 2nd (expected 196M with DEF ignore at +150%): only 91M, so DEF ignore is worth far less
+    // Same squad, Spark Squad's pick with Zephyr tapped 2nd (expected 196M with DEF ignore at +150%): only 91M, so DEF ignore is worth far less
     { damage: '91M', name: 'Lilith squad 2 (443 sparks in game)', units: [['michele-omni', 'ubb'], ['signas-omni', 'sbb'], ['shida-omni', 'sbb'], ['zephyr-omni', 'sbb'], ['loch-omni', 'sbb'], ['lilith-omni', 'sbb']], leads: [0, 5], pos: [5, 1, 2, 0, 4, 3], tap: [0, 4, 2, 1, 3, 5], observed: [165 / 252, 72 / 108, 102 / 210, 84 / 132, 0, 20 / 26], crits: [252 / 252, 1, 105 / 210, 44 / 132, 1, 1], sparks: 443 },
     // Third squad (Michele UBB leader, friend Lilith): Loch sparked 0 of 4 hits (predicted 3)
     { damage: '99M', name: 'Lilith squad (443 sparks in game)', units: [['michele-omni', 'ubb'], ['signas-omni', 'sbb'], ['shida-omni', 'sbb'], ['zephyr-omni', 'sbb'], ['loch-omni', 'sbb'], ['lilith-omni', 'sbb']], leads: [0, 5], pos: [5, 1, 0, 4, 2, 3], tap: [0, 4, 2, 3, 1, 5], observed: [171 / 252, 66 / 108, 102 / 210, 84 / 132, 0, 20 / 26], crits: [168 / 252, 1, 140 / 210, 66 / 132, 1, 1], sparks: 443 },
@@ -551,23 +551,23 @@ const SP_REFERENCE = {
     { damage: '31M', name: 'Mixed squad (232 sparks in game)', units: [['shida-omni', 'ubb'], ['kikuri-omni', 'sbb'], ['edea-omni', 'sbb'], ['zellha-omni', 'sbb'], ['rickel-omni', 'sbb'], ['behemoth-omni', 'sbb']], leads: [0, 5], pos: [2, 4, 3, 0, 5, 1], tap: [0, 3, 4, 5, 2, 1], observed: [84 / 294, 71 / 104, 6 / 120, 44 / 240, 21 / 32, 1], crits: [49 / 294, 16 / 104, 0, 0, 0, 3 / 6], sparks: 232 },
     { damage: '283M', name: 'Layout A (394 sparks in game)', pos: [1, 0, 5, 3, 2, 4], tap: [0, 1, 2, 3, 4, 5], observed: [146 / 252, 102 / 210, 128 / 186, 1, 1, 1], sparks: 394 },
     { damage: '69M', name: 'Layout B (168 sparks in game)', pos: [3, 2, 5, 0, 1, 4], tap: [0, 1, 2, 3, 4, 5], observed: [0, 84 / 210, 84 / 186, 0, 0, 0], sparks: 168 },
-    // Squad Spark's own suggestion (Behemoth order as listed then)
+    // Spark Squad's own suggestion (Behemoth order as listed then)
     { damage: '191M', name: 'Layout D (401 sparks in game)', pos: [1, 3, 5, 0, 2, 4], tap: [1, 5, 0, 4, 2, 3], observed: [158 / 252, 102 / 210, 129 / 186, 0, 1, 1], sparks: 401 },
     { damage: '179M', name: 'Layout C (396 sparks in game)', pos: [1, 3, 5, 0, 2, 4], tap: [2, 0, 1, 3, 4, 5], observed: [153 / 252, 102 / 210, 129 / 186, 0, 1, 1], sparks: 396 },
     // Layout C's Behemoth order wasn't recorded; A, C, E is the order that fits
     // Same positions as A, different tap order (both orders known exactly): the middle Behemoths lose their sparks
     { damage: '122M', name: 'Layout E (390 sparks in game)', pos: [1, 0, 5, 2, 3, 4], tap: [2, 0, 1, 3, 4, 5], observed: [153 / 252, 102 / 210, 129 / 186, 0, 0, 1], sparks: 390 },
-    // Squad Spark's pick at the time: all Behemoths sparked, but before Michele's spark buff was up
-    // Squad Spark's pick with the every-unit safety margin (expected 256M): Michele, Shida, DUEL tapped first
+    // Spark Squad's pick at the time: all Behemoths sparked, but before Michele's spark buff was up
+    // Spark Squad's pick with the every-unit safety margin (expected 256M): Michele, Shida, DUEL tapped first
     { damage: '280M', name: 'Layout L (400 sparks in game)', pos: [1, 3, 5, 0, 2, 4], tap: [0, 1, 2, 5, 3, 4], observed: [152 / 252, 102 / 210, 128 / 186, 1, 1, 1], crits: [1, 1, 180 / 186, 1, 1, 1], sparks: 400 },
-    // Squad Spark's pick after the Shida teleport refit (expected 258M). Sparked less than predicted: no timing rule fits it
+    // Spark Squad's pick after the Shida teleport refit (expected 258M). Sparked less than predicted: no timing rule fits it
     // (DUEL hit 1 frame early, Shida 1 late), so taps aren't perfectly even; the safe score now wobbles every unit.
     { damage: '234M', name: 'Layout K (114 sparks in game)', pos: [0, 3, 4, 1, 2, 5], tap: [0, 3, 1, 5, 4, 2], observed: [48 / 252, 6 / 210, 42 / 186, 1, 1, 1], crits: [1, 1, 180 / 186, 1, 1, 1], sparks: 114 },
-    // Squad Spark's pick after the tap-order buff fix (expected 259M): Michele first, every Behemoth after her
+    // Spark Squad's pick after the tap-order buff fix (expected 259M): Michele first, every Behemoth after her
     { damage: '256M', name: 'Layout J (305 sparks in game)', pos: [1, 3, 5, 0, 2, 4], tap: [0, 3, 5, 4, 1, 2], observed: [138 / 252, 17 / 210, 132 / 186, 1, 1, 1], crits: [1, 1, 180 / 186, 1, 1, 1], sparks: 305 },
-    // Squad Spark's safe pick at the time: Behemoths at D and F tapped before Michele (no spark buff), B after
+    // Spark Squad's safe pick at the time: Behemoths at D and F tapped before Michele (no spark buff), B after
     { damage: '188M', name: 'Layout I (294 sparks in game)', pos: [2, 0, 4, 3, 5, 1], tap: [2, 3, 5, 0, 1, 4], observed: [132 / 252, 12 / 210, 132 / 186, 1, 1, 1], sparks: 294 },
-    // Squad Spark's pick at the time: friend's positions, Michele tapped 5th, so her spark buff came too late
+    // Spark Squad's pick at the time: friend's positions, Michele tapped 5th, so her spark buff came too late
     { damage: '145M', name: 'Layout H (409 sparks in game)', pos: [1, 0, 5, 3, 2, 4], tap: [4, 5, 0, 1, 2, 3], observed: [159 / 252, 102 / 210, 130 / 186, 1, 1, 1], sparks: 409 },
     { damage: '171M', name: 'Layout G (368 sparks in game)', pos: [3, 2, 5, 0, 1, 4], tap: [4, 0, 5, 1, 3, 2], observed: [180 / 252, 38 / 210, 132 / 186, 1, 1, 1], sparks: 368 },
   ],
@@ -601,7 +601,7 @@ function viewSpark() {
   ensureTeam();
   const cfg = Team.spark;
   $app.innerHTML = `
-    <h1>Squad Spark</h1>
+    <h1>Spark Squad</h1>
     <p class="muted">For regular quests: uses all six units from your <a href="#/team" class="link">Team Builder</a> squad (Leader, 4 subs and Friend).
       Finds the squad positions <b>and</b> the order to tap your units in so their hits spark the most. Every unit uses its own attack timings from Reborn's data
       (move type, start delay and the frame of every hit), melee units walk at their own move speed, and the timing rules come from the Brave Frontier wiki's Frame Data page. In the game, set Frame Delay MIN and MAX to 0ms and enter units in the tap order shown.</p>

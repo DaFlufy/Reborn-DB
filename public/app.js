@@ -10,6 +10,15 @@ const BURST_LABEL = { bb: 'BB', sbb: 'SBB', ubb: 'UBB' };
 const SOURCE_LABEL = {
   summon: 'Summon', evolution: 'Evolution', capture: 'Capture', 'level-up': 'Level-up reward', 'merit-exchange': 'Merit shop',
   'first-clear': 'First clear', 'hunter-rank': 'Hunter rank', drop: 'Drop', craft: 'Craft',
+  'guild-exchange': 'Guild exchange', seasonal: 'Seasonal event',
+};
+// Sources Reborn's data doesn't list, added by hand. 'seasonal' is shown but doesn't count as obtainable.
+const MANUAL_SOURCES = {
+  'blaze-4': [{ kind: 'guild-exchange', cost: 6000 }],
+  'sae-4': [{ kind: 'guild-exchange', cost: 6000 }],
+  'dranoel-4': [{ kind: 'guild-exchange', cost: 6000 }],
+  'cerise-4': [{ kind: 'guild-exchange', cost: 6000 }],
+  'pumburkiny-2': [{ kind: 'seasonal' }],
 };
 
 const DB = {};        // raw bundles + indexes
@@ -164,6 +173,7 @@ async function boot() {
   DB.sphereArt = Object.fromEntries(art.spheres.map((a) => [a.id, a.icon]));
   DB.effects = Object.fromEntries(effects.effects.map((e) => [e.id, e]));
   DB.unitSources = Object.fromEntries(sources.units.map((s) => [s.form, s.sources]));
+  for (const [form, list] of Object.entries(MANUAL_SOURCES)) DB.unitSources[form] = [...(DB.unitSources[form] || []), ...list];
   DB.itemSources = Object.fromEntries(sources.items.map((s) => [s.id, s.sources]));
   DB.rawSources = sources;
   DB.itemById = Object.fromEntries(DB.items.map((i) => [i.id, i]));
@@ -177,7 +187,7 @@ async function boot() {
     grew = false;
     for (const u of DB.units) for (const f of u.forms) {
       if (DB.obtainable.has(f.id)) continue;
-      if ((DB.unitSources[f.id] || []).some((x) => x.kind !== 'evolution' || DB.obtainable.has(x.from))) { DB.obtainable.add(f.id); grew = true; }
+      if ((DB.unitSources[f.id] || []).some((x) => x.kind !== 'seasonal' && (x.kind !== 'evolution' || DB.obtainable.has(x.from)))) { DB.obtainable.add(f.id); grew = true; }
     }
   }
   // effect ids that appear on any unit, for the skill-effect filter
@@ -397,6 +407,8 @@ function sourceLine(s) {
     case 'drop': return `${kind}${missionText(s.mission)} <span class="muted">· ${s.chance}% · ${s.perRun} per run</span>`;
     case 'level-up': return `${kind}Player level ${s.level}`;
     case 'merit-exchange': return `${kind}${fmt(s.cost)} merit`;
+    case 'guild-exchange': return `${kind}${fmt(s.cost)} guild tokens`;
+    case 'seasonal': return `${kind}<span class="muted">Unavailable (past seasonal event)</span>`;
     case 'hunter-rank': return `${kind}${esc(s.rank ?? s.level ?? '')}`;
     case 'craft': return `${kind}${esc(titleCase(s.facility || ''))} Lv ${s.level ?? '?'} · ${fmt(s.karma)} karma · ${s.materials.map((m) => `${esc(DB.itemById[m.id]?.name || DB.sphereById[m.id]?.name || m.id)} ×${m.count}`).join(', ')}`;
     default: return `${kind}${esc(JSON.stringify(s))}`;
@@ -607,7 +619,7 @@ function movementPanel(u, f) {
   return `<h2>Movement &amp; timing</h2>
     <table class="mv-table"><thead><tr><th>Attack</th><th>Move</th><th class="num" title="Move speed type, 1 slowest to 5 fastest">Speed</th><th class="num" title="Frames from the tap (after walking) until the attack starts">Start delay</th><th class="num">Hits</th><th class="num" title="Frames after the start delay">Hit frames</th><th class="num">BC drops</th></tr></thead><tbody>${rows}</tbody></table>
     ${anyMelee ? `<div class="mv-speed"><label>Move speed <select id="mv-speed" class="inp${own ? ' set' : ''}"><option value="">${wikiText}</option>${[1, 2, 3, 4, 5].map((v) => `<option value="${v}" ${own === v ? 'selected' : ''}>${SPEED_NAME[v]} (override)</option>`).join('')}</select></label>
-      <span class="muted small">Speeds come from the Brave Frontier wiki (Reborn's data has none). Pick one to override it; Squad Spark and Arena use the same value.</span></div>${walk}`
+      <span class="muted small">Speeds come from the Brave Frontier wiki (Reborn's data has none). Pick one to override it; Spark Squad and Arena use the same value.</span></div>${walk}`
       : '<div class="muted small" style="margin-top:8px">Every attack of this form is ranged or teleports, so it never walks and its squad position does not change its timing.</div>'}`;
 }
 
