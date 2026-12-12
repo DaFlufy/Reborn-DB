@@ -204,6 +204,8 @@ function route() {
   const [, page = '', a, b] = location.hash.split('/');
   document.querySelectorAll('[data-nav]').forEach((n) => n.classList.toggle('active',
     n.dataset.nav === (page === 'unit' || page === '' ? 'units' : page === 'material' || page === 'stage' ? 'materials' : page)));
+  document.querySelector('.topbar nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  document.body.classList.remove('tb-picking'); // phones: keep the current page visible in the sideways menu
   const views = { '': viewUnits, unit: () => viewUnit(decodeURIComponent(a), b && decodeURIComponent(b)), tiers: () => (a === 'mine' ? viewMyTiers() : viewTiers()),
     banners: viewBanners, spheres: viewSpheres, items: viewItems, rankings: () => viewRankings(a), collection: viewCollection, team: viewTeam, spark: viewSpark, arena: viewArena,
     materials: viewMaterials, material: () => viewMaterial(decodeURIComponent(a)), stage: () => viewStage(a) };
@@ -848,3 +850,37 @@ function renderCollectionList() {
 }
 
 boot().catch((e) => { $app.innerHTML = `<div class="empty">${esc(e.message)}</div>`; console.error(e); });
+
+// ---------- Phones ----------
+const isPhone = () => matchMedia('(max-width: 700px)').matches;
+// Short message at the bottom of the screen (phones, where the change may be off screen)
+function phoneToast(msg) {
+  if (!isPhone()) return;
+  let t = document.querySelector('.phone-toast');
+  if (!t) { t = document.createElement('div'); t.className = 'phone-toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(phoneToast.timer); phoneToast.timer = setTimeout(() => (t.hidden = true), 1800);
+}
+// Search bars with lots of filters fold away behind a "Filters" button on phones; the search box stays visible.
+let filtersOpen = false;
+function foldFilters() {
+  document.querySelectorAll('.filters').forEach((f) => {
+    if (f.querySelector(':scope > .f-toggle') || !f.querySelector('input[type=search]') || f.children.length < 4) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip f-toggle';
+    const label = () => (b.textContent = filtersOpen ? 'Hide filters ▴' : 'Filters ▾');
+    label(); f.classList.toggle('f-closed', !filtersOpen);
+    b.onclick = () => { filtersOpen = !filtersOpen; label(); f.classList.toggle('f-closed', !filtersOpen); };
+    const search = f.querySelector('input[type=search]');
+    search.after(b);
+  });
+}
+// Card-style tables on phones: give each cell its column name
+function labelStacks() {
+  document.querySelectorAll('table.stack').forEach((t) => {
+    const names = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => { if (names[i] && td.dataset.label !== names[i]) td.dataset.label = names[i]; }));
+  });
+}
+new MutationObserver(labelStacks).observe(document.getElementById('app'), { childList: true, subtree: true });
+new MutationObserver(foldFilters).observe(document.getElementById('app'), { childList: true, subtree: true });

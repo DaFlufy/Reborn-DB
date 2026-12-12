@@ -200,7 +200,7 @@ function viewTeam() {
     <p class="muted">Pick a slot, then a unit. Stats include max imps (toggle per unit), leader and friend leader skills, Extra Skills and spheres. Your team is also used by the <a href="#/spark" class="link">Spark Squad</a> and <a href="#/arena" class="link">Arena</a> tabs.</p>
     <div class="tb">
       <div class="panel tb-search">
-        <div class="chips modetabs"><button class="chip ${tb.mode === 'units' ? 'on' : ''}" data-mode="units">Find units</button><button class="chip ${tb.mode === 'spheres' ? 'on' : ''}" data-mode="spheres">Find spheres</button></div>
+        <div class="chips modetabs"><button class="chip tb-close" type="button" title="Close">✕</button><button class="chip ${tb.mode === 'units' ? 'on' : ''}" data-mode="units">Find units</button><button class="chip ${tb.mode === 'spheres' ? 'on' : ''}" data-mode="spheres">Find spheres</button></div>
         <div id="tb-left"></div>
       </div>
       <div>
@@ -219,6 +219,7 @@ function viewTeam() {
         <div class="panel"><h2>Boosts applied</h2><div id="tb-boosts"></div></div>
       </div>
     </div>`;
+  document.querySelector('.tb-close').onclick = () => document.body.classList.remove('tb-picking');
   document.querySelector('.modetabs').addEventListener('click', (e) => { const m = e.target.dataset.mode; if (m) { tb.mode = m; viewTeam(); } });
   document.getElementById('tb-imps-on').onclick = () => { Team.slots.forEach((s) => s && (s.imp = true)); Team.save(); renderSlots(); };
   document.getElementById('tb-imps-off').onclick = () => { Team.slots.forEach((s) => s && (s.imp = false)); Team.save(); renderSlots(); };
@@ -296,7 +297,10 @@ function renderLeft() {
       if (e.target.id === 'tb-more') { tb.limit += 100; renderUnitResults(); return; }
       if (e.target.closest('a')) return;
       const r = e.target.closest('[data-form]'); if (!r) return;
+      const before = Team.slots.map((x) => x?.form);
       placeForm(r.dataset.form); renderSlots(); renderLeft();
+      const k = Team.slots.findIndex((x, j) => x?.form !== before[j]);
+      if (k >= 0) { phoneToast(`${DB.formById[Team.slots[k].form].form.name} → ${ROLES[k]}`); document.body.classList.remove('tb-picking'); }
     };
     renderUnitResults();
   } else {
@@ -450,13 +454,14 @@ function onSlotClick(e) {
     return;
   }
   if (act === 'remove') { Team.slots[i] = null; Team.active = i; Team.arena.pos = null; Team.spark.pos = Team.spark.order = null; if (tb.sphTarget?.i === i) tb.sphTarget = null; Team.save(); renderSlots(); renderLeft(); return; }
-  if (act === 'sph') { Team.active = i; tb.sphTarget = { i, k: +a.dataset.k }; tb.mode = 'spheres'; viewTeam(); return; }
+  if (act === 'sph') { Team.active = i; tb.sphTarget = { i, k: +a.dataset.k }; tb.mode = 'spheres'; viewTeam(); if (isPhone()) document.body.classList.add('tb-picking'); return; }
   if (act === 'sph-rm') { Team.slots[i].sph[+a.dataset.k] = null; Team.save(); renderSlots(); return; }
   if (act === 'base-reset') { Team.slots[i].base = {}; Team.save(); renderSlots(); return; }
   if (act === 'sig') { const s = Team.slots[i]; const k = s.sph[0] ? 1 : 0; s.sph[k] = a.dataset.sph; Team.save(); renderSlots(); return; }
   if (act || e.target.closest('select, label, details, a, input')) return;
   const sl = e.target.closest('.slot'); if (!sl) return;
   Team.active = +sl.dataset.i; if (tb.mode !== 'units') { tb.mode = 'units'; viewTeam(); } else { renderSlots(); renderLeft(); }
+  if (isPhone()) document.body.classList.add('tb-picking'); // phones: the unit picker slides up from the bottom
 }
 function onSlotChange(e) {
   const act = e.target.dataset.act, i = +e.target.dataset.i;

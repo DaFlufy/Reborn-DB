@@ -96,6 +96,7 @@ h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var
 .tabs a:hover { border-color: var(--purple); }
 .tabs a.on { border-color: var(--gold); background: linear-gradient(180deg, color-mix(in srgb, var(--purple) 20%, transparent), var(--panel2)); color: var(--gold-hi); box-shadow: 0 0 12px color-mix(in srgb, var(--gold) 20%, transparent); }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.cols > * { min-width: 0; } /* let wide tables scroll inside their panel instead of stretching the page */
 @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } .hero { flex-direction: column; align-items: flex-start; } }
 .panel { background: linear-gradient(180deg, var(--panel2), var(--panel) 120px); border: 1px solid var(--line); border-top-color: color-mix(in srgb, var(--gold) 25%, transparent);
   border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; box-shadow: 0 8px 30px #0007; }
@@ -464,3 +465,64 @@ table.sp-units select.set { border-color: var(--gold-lo); color: var(--gold-hi);
 .buff-tl { margin: 6px 0 0; padding-left: 18px; } .buff-tl li { margin-bottom: 4px; }
 .exp-dmg { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line, #3a3f4b); border-radius: 8px; }
 .exp-dmg b { font-size: 20px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 700px) {
+  /* Header: brand + theme on one row, the page menu as one row that scrolls sideways */
+  .topbar { flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px 6px; }
+  .brand { font-size: 19px; }
+  .theme-pick { margin-left: auto; font-size: 0; } /* hide the "Theme" word, keep the picker */
+  .theme-pick select { font-size: 13px; padding: 5px 8px; max-width: 150px; }
+  .version { display: none; }
+  .topbar nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    margin: 0 -10px; padding: 0 10px 2px; mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent); }
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar nav a { white-space: nowrap; padding: 7px 11px; flex: 0 0 auto; }
+
+  main { padding: 12px 10px 30px; }
+  footer { padding: 14px 10px; }
+  h1 { font-size: 22px; }
+  .panel { padding: 12px; overflow-x: auto; }
+  .filters { padding: 10px; gap: 8px; }
+  .filters input[type=search] { flex-basis: 100%; }
+  /* 16px stops phones zooming in when a box is tapped */
+  input, select, textarea { font-size: 16px !important; max-width: 100%; }
+  .filters select { flex: 1 1 140px; min-width: 0; }
+  .chip { padding: 6px 12px; }
+
+  .grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .grid .thumb { width: 72px; height: 72px; }
+  .card .name { max-width: 80px; }
+  .hero { padding: 14px; gap: 12px; }
+  .thumb.lg { width: 100px; height: 100px; }
+  .src-kind { min-width: 0; display: block; }
+  th, td { padding: 5px 6px; }
+}
+
+/* Phones: filter bars fold away behind a "Filters" button (added by app.js), Team Builder puts your team first */
+.f-toggle, .tb-close { display: none; }
+.phone-toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 50; background: var(--panel2); color: var(--gold-hi);
+  border: 1px solid var(--gold); border-radius: 999px; padding: 8px 16px; font-weight: 600; box-shadow: 0 6px 24px #000c; max-width: 92vw; text-align: center; }
+@media (max-width: 700px) {
+  .f-toggle { display: inline-flex; align-items: center; gap: 6px; }
+  .filters.f-closed > :not(input[type=search]):not(.f-toggle):not(.count):not(.f-keep) { display: none !important; }
+  /* Team Builder: the unit/sphere picker is a sheet that slides up when you tap a slot */
+  .tb-search { position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 40; margin: 0; max-height: 78vh; height: 78vh;
+    border-radius: 16px 16px 0 0; border-color: var(--gold-lo); transform: translateY(105%); transition: transform .2s ease; box-shadow: 0 -10px 40px #000d; }
+  body.tb-picking .tb-search { transform: none; }
+  body.tb-picking { overflow: hidden; }
+  .tb-close { display: inline-flex; order: 9; margin-left: auto; }
+}
+@media (max-width: 700px) {
+  /* Tables marked "stack" turn each row into a card; app.js copies the column names onto the cells */
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody { display: block; }
+  table.stack tr { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; padding: 10px; margin-bottom: 10px;
+    border: 1px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--panel2) 70%, transparent); }
+  table.stack td { display: block; border: 0; padding: 0; flex: 1 1 140px; min-width: 0; }
+  table.stack td:first-child { flex: 0 0 100%; color: var(--gold); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  table.stack td:nth-child(2) { flex: 1 1 100%; }
+  table.stack td[data-label]:not(:first-child):not(:nth-child(2))::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  table.stack td select { width: 100%; }
+  .tier-row .label { flex-basis: 40px; font-size: 22px; }
+}
