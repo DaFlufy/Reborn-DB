@@ -526,3 +526,23 @@ table.sp-units select.set { border-color: var(--gold-lo); color: var(--gold-hi);
   table.stack td select { width: 100%; }
   .tier-row .label { flex-basis: 40px; font-size: 22px; }
 }
+
+/* Damage calculator */
+.dc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; align-items: end; }
+.dc-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--muted); }
+.dc-grid .inp { width: 100%; }
+.dc-grid [hidden] { display: none !important; }
+.dc-check { flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--text) !important; font-size: 13px !important; padding: 4px 0; }
+.dc-out { position: sticky; top: 70px; }
+.dc-unit { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.dc-steps { padding-left: 20px; margin: 10px 0; }
+.dc-steps li { margin: 6px 0; }
+@media (max-width: 900px) { .dc-out { position: static; } }
+.dc-mini { display: none; }
+@media (max-width: 900px) {
+  .dc-mini { display: block; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 30; padding: 10px 14px; border-radius: 12px;
+    background: var(--panel2); border: 1px solid var(--gold); box-shadow: 0 6px 24px #000c; color: var(--text); }
+  .dc-mini b { color: var(--gold-hi); font-size: 17px; }
+  main:has(.dc-mini) { padding-bottom: 80px; }
+  .dc-out { scroll-margin-top: 104px; }
+}

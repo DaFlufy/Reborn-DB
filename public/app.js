@@ -207,7 +207,7 @@ function route() {
   document.querySelector('.topbar nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   document.body.classList.remove('tb-picking'); // phones: keep the current page visible in the sideways menu
   const views = { '': viewUnits, unit: () => viewUnit(decodeURIComponent(a), b && decodeURIComponent(b)), tiers: () => (a === 'mine' ? viewMyTiers() : viewTiers()),
-    banners: viewBanners, spheres: viewSpheres, items: viewItems, rankings: () => viewRankings(a), collection: viewCollection, team: viewTeam, spark: viewSpark, arena: viewArena,
+    banners: viewBanners, spheres: viewSpheres, items: viewItems, rankings: () => viewRankings(a), collection: viewCollection, team: viewTeam, spark: viewSpark, arena: viewArena, damage: viewDamage,
     materials: viewMaterials, material: () => viewMaterial(decodeURIComponent(a)), stage: () => viewStage(a) };
   (views[page] || viewUnits)();
   if (page !== '') window.scrollTo(0, 0);
