@@ -5,7 +5,7 @@
 // Timing rules start from the Brave Frontier wiki's "Frame Data" page and are corrected by real Reborn runs (60 frames = 1 second):
 //   hit frame = tap delay + movement + the attack's start delay + the hit's own frame
 //   tap delay:   1 frame per earlier tap at 0ms Frame Delay (measured in Reborn; the original game used 2), plus the
-//                in-game Frame Delay per later tap
+//                in-game Frame Delay per later tap, counted at 30 frames a second (100ms = 3 frames; measured in Reborn)
 //   movement:    melee = position x move-speed table + Reborn corrections, teleport = a fixed time, ranged = -1
 // A hit sparks only when another unit's hit lands on the same frame (Spark Assist off). Checked against
 // five real Reborn layouts against several enemies, repeated with identical results (see SP_REFERENCE).
@@ -84,8 +84,12 @@ function spTravel(moveType, p, m, cfg) {
   return SP_RANGED_FIX; // ranged: attacks from where it stands
 }
 // Frames added for being tapped k-th (0-based)
+// Frame Delay counts at 30 frames a second, not 60: fitted on real runs of one squad and tap order at 100, 200 and 350ms
+// (gaps of 4, 7 and 12 frames per tap; 60 frames a second would give 7, 13 and 22, which missed every Behemoth spark at 350ms).
+const SP_FD_FPS = 30;
+const spFdFrames = (ms) => Math.round(((ms || 0) * SP_FD_FPS) / 1000);
 function spOrderDelay(moveType, k, cfg) {
-  return (SP_TAP_FRAMES + Math.round(((cfg.frameDelay || 0) * 60) / 1000)) * k; // 1 frame per earlier tap, plus Frame Delay (ms)
+  return (SP_TAP_FRAMES + spFdFrames(cfg.frameDelay)) * k; // 1 frame per earlier tap, plus Frame Delay (ms) at 30 frames a second
 }
 // One unit's hits when it stands at position p, before its order delay: [{t, w, kind, mv}]
 // Units whose attacks land later (+) or earlier (-) than Reborn's start delay says, measured in real runs.
@@ -604,20 +608,21 @@ function viewSpark() {
     <h1>Spark Squad</h1>
     <p class="muted">For regular quests: uses all six units from your <a href="#/team" class="link">Team Builder</a> squad (Leader, 4 subs and Friend).
       Finds the squad positions <b>and</b> the order to tap your units in so their hits spark the most. Every unit uses its own attack timings from Reborn's data
-      (move type, start delay and the frame of every hit), melee units walk at their own move speed, and the timing rules come from the Brave Frontier wiki's Frame Data page. In the game, set Frame Delay MIN and MAX to 0ms and enter units in the tap order shown.</p>
+      (move type, start delay and the frame of every hit), melee units walk at their own move speed, and the timing rules come from the Brave Frontier wiki's Frame Data page. In the game, set Frame Delay MIN and MAX to the value shown here (0ms unless you change it; <b>Suggest</b> finds the delay that sparks the most) and enter units in the tap order shown.</p>
     <div class="filters">
       <label class="muted">Squad attack <select id="sp-attack" class="inp">${['normal', 'bb', 'sbb', 'ubb'].map((k) => `<option value="${k}" ${cfg.attack === k ? 'selected' : ''}>${SP_ATT[k]}${k === 'sbb' || k === 'ubb' ? ' (or best available)' : ''}</option>`).join('')}</select></label>
       <div class="chips" id="sp-assist" title="Match your in-game Spark Assist setting. With it on, hits that land a little further apart still spark."><span class="muted">Spark Assist&nbsp;</span>${[['off', 'Off'], ['on', 'On']].map(([k, l]) => `<button class="chip ${cfg.assist === k ? 'on' : ''}" data-assist="${k}">${l}</button>`).join('')}${cfg.assist === 'custom' ? `<span class="chip on">Custom</span> <select id="sp-window" class="inp">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((w) => `<option ${cfg.window === w ? 'selected' : ''}>${w}</option>`).join('')}</select> <span class="muted">frames</span>` : ''}</div>
-      <label class="muted" title="Your in-game Frame Delay from the Attack Order screen (set MIN and MAX the same). Even at 0ms each later tap starts 1 frame later.">Frame Delay <input id="sp-fd" class="inp" type="number" min="0" max="1000" step="10" value="${cfg.frameDelay || 0}" style="width:70px"> ms</label>
+      <label class="muted" title="Your in-game Frame Delay from the Attack Order screen (set MIN and MAX the same). Even at 0ms each later tap starts 1 frame later. Each 100ms adds 3 frames per tap (the game counts Frame Delay at 30 frames a second).">Frame Delay <input id="sp-fd" class="inp" type="number" min="0" max="1000" step="10" value="${cfg.frameDelay || 0}" style="width:70px"> ms <button class="chip" id="sp-fd-find" title="Try every Frame Delay from 0 to ${SP_FD_MAX}ms and find the one that sparks the most">Suggest</button></label>
       <label class="muted" title="Teleport time for units you haven't set one for in the Units table. 39 fits Deadly Illusion Shida in real runs.">Teleport time <input id="sp-tp" class="inp" type="number" min="0" max="120" value="${cfg.teleport}" style="width:60px"> frames</label>
       <label class="muted" title="Only used for melee units with no wiki speed and none set by you">Default move speed <select id="sp-speed" class="inp">${[1, 2, 3, 4, 5].map((s) => `<option value="${s}" ${cfg.speed === s ? 'selected' : ''}>${SPEED_NAME[s]}</option>`).join('')}</select></label>
       <button class="chip on" id="sp-best">Use best placement + order</button>
     </div>
+    <div id="sp-fd-out"></div>
     <div id="sp-body"></div>
     <details class="panel" style="margin-top:16px"><summary class="gold">How this is worked out</summary>
       <ul class="small">
         <li>Each hit lands at: <b>tap delay + movement + the attack's start delay + the hit's own frame</b> (60 frames = 1 second). Start delays and hit frames are Reborn's own data for each unit and attack. The rules were worked out from the Brave Frontier wiki's Frame Data page and then checked against real Reborn runs.</li>
-        <li><b>Tap delay:</b> even at 0ms Frame Delay, each unit starts <b>1 frame</b> after the one tapped before it (measured in Reborn: the same positions tapped in a different order lost two Behemoth sparks; the original game used 2 frames). A Frame Delay adds that much more per tap. So tap order matters, and identical units need telling apart: the tap list names each one by its spot.</li>
+        <li><b>Tap delay:</b> even at 0ms Frame Delay, each unit starts <b>1 frame</b> after the one tapped before it (measured in Reborn: the same positions tapped in a different order lost two Behemoth sparks; the original game used 2 frames). A Frame Delay adds more per tap, counted at <b>30 frames a second</b>: 100ms adds 3 frames, 350ms adds 11 (fitted on real runs at 100, 200 and 350ms). So tap order matters, and identical units need telling apart: the tap list names each one by its spot.</li>
         <li><b>Movement:</b> melee units walk to the enemy; the time depends on position and move speed type (wiki table, A closest, D furthest). Speed types come from the wiki and can be overridden per unit. Ranged units attack from where they stand. Teleporters take a fixed time from any spot. None of the wiki's measured teleporters are in Reborn, so the default is ${SP_TELE_DEFAULT} frames (fits Deadly Illusion Shida in real runs); set a unit's own time in the Units table if you know it.</li>
         <li><b>Sparks:</b> with Spark Assist off, a hit sparks only when another unit's hit lands on the <b>same frame</b>. This matches real runs. What Spark Assist on does isn't published; the tool assumes it also counts hits ${SP_ASSIST.on} frame apart. You can <a href="#" class="link" id="sp-custom">set the window yourself</a>${cfg.assist === 'custom' ? ` (now ±${cfg.window}; <a href="#" class="link" id="sp-uncustom">go back to On/Off</a>)` : ''}.</li>
         <li><b>Reborn corrections:</b> ranged attacks land 1 frame earlier than the data says, and ${Object.entries(SP_WALK_FIX).map(([k, v]) => `a speed ${k.slice(2)} unit in the ${SP_POS_NAME[k[0]].toLowerCase()} spot (${k[0]}) arrives ${Math.abs(v)} frame${Math.abs(v) === 1 ? '' : 's'} ${v < 0 ? 'earlier' : 'later'}`).join(', ')} than the wiki table says. This is the simplest set that predicts every Behemoth spark in five real runs against several enemies. Other spots and speeds use the table as is; single-enemy fights haven't been tested.</li>
@@ -636,11 +641,70 @@ function viewSpark() {
   document.getElementById('sp-custom').onclick = (e) => { e.preventDefault(); cfg.window = spWin(cfg); cfg.assist = 'custom'; Team.save(); viewSpark(); };
   document.getElementById('sp-uncustom')?.addEventListener('click', (e) => { e.preventDefault(); cfg.assist = 'off'; Team.save(); viewSpark(); });
   document.getElementById('sp-fd').onchange = (e) => { cfg.frameDelay = Math.max(0, Math.min(1000, Math.round(+e.target.value) || 0)); e.target.value = cfg.frameDelay; cfg.pos = cfg.order = null; upd(); };
+  document.getElementById('sp-fd-find').onclick = (e) => { e.preventDefault(); spSuggestDelay(); };
   document.getElementById('sp-tp').onchange = (e) => { cfg.teleport = Math.max(0, Math.round(+e.target.value) || 0); upd(); };
   document.getElementById('sp-speed').onchange = (e) => { cfg.speed = +e.target.value; upd(); };
   document.getElementById('sp-best').onclick = () => { const r = spCache.res; if (r?.best) { applyArrangement(r.members, r.best.pos, r.best.tap); upd(); } };
   renderSpark();
   renderSparkCheck();
+}
+
+// Frame Delay search: runs the full placement + order search at every Frame Delay the game can tell apart
+// (each step of 10ms that changes the tap gap by a whole frame) and ranks them like the layout search does:
+// Must spark units first, then the safe score, then the exact score; ties go to the shorter delay.
+const SP_FD_MAX = 1000, SP_FD_STEP = 10; // the game allows 0 to 1000ms
+let spFdRun = 0;
+async function spSuggestDelay() {
+  const cfg = Team.spark, out = document.getElementById('sp-fd-out');
+  const members = spMembers(cfg);
+  if (!members.length || members.length < 2) { out.innerHTML = '<div class="note">Frame Delay only matters with two or more attacking units.</div>'; return; }
+  const run = ++spFdRun, G = spGoal(cfg), seen = new Set(), rows = [];
+  const delays = [];
+  for (let ms = 0; ms <= SP_FD_MAX; ms += SP_FD_STEP) { const f = spFdFrames(ms); if (!seen.has(f)) { seen.add(f); delays.push([ms, f]); } }
+  const hasMust0 = members.some((m) => (cfg.must || {})[m.form.id]);
+  const better = (x, y) => (hasMust0 && Math.abs(x.b.mustBest - y.b.mustBest) > 1e-9 ? x.b.mustBest > y.b.mustBest : x.b.safe > y.b.safe + 1e-9);
+  const t0 = performance.now();
+  for (let i = 0; i < delays.length; i++) {
+    const [ms, f] = delays[i];
+    const lead = rows.reduce((p, x) => (!p || better(x, p) ? x : p), null);
+    const each = i ? (performance.now() - t0) / i : 0, left = Math.ceil((each * (delays.length - i)) / 1000);
+    out.innerHTML = `<div class="panel"><b>Finding the best Frame Delay…</b> <button class="chip x" id="sp-fd-stop">Stop</button>
+      <div class="muted small">Checking ${ms}ms (${i + 1} of ${delays.length})${i ? ` · about ${left}s left` : ''}. Every placement and tap order is tried at each delay.</div>
+      <progress max="${delays.length}" value="${i}" style="width:100%;margin-top:6px"></progress>
+      ${lead ? `<div class="small">Best so far: <b>${lead.ms}ms</b> · ${pct(lead.b.share)} sparks · safe score ${pct(lead.b.safe)}</div>` : ''}</div>`;
+    document.getElementById('sp-fd-stop').onclick = () => { spFdRun++; out.innerHTML = ''; };
+    await new Promise((r) => setTimeout(r, 0));
+    if (run !== spFdRun) return;
+    const c = { ...cfg, frameDelay: ms };
+    const r = spOptimize(members, c, spEngine(members, c));
+    if (r.best) rows.push({ ms, f, b: r.best });
+  }
+  if (run !== spFdRun) return;
+  const hasMust = members.some((m) => (cfg.must || {})[m.form.id]);
+  const topMust = Math.max(...rows.map((x) => x.b.mustBest));
+  const SAFE_TIE = 0.01; // safe scores within 1 point count as a tie, then the higher exact score wins
+  const mustOk = (x) => x.b.mustBest >= topMust - 1e-9;
+  const topSafe = Math.max(...rows.filter(mustOk).map((x) => x.b.safe));
+  const tier = (x) => (!mustOk(x) ? 0 : x.b.safe >= topSafe - SAFE_TIE ? 2 : 1); // 2 = within 1 point of the best safe score
+  rows.sort((x, y) => tier(y) - tier(x) || (tier(x) === 2 ? y.b[G] - x.b[G] : y.b.safe - x.b.safe) || y.b.safe - x.b.safe || x.ms - y.ms);
+  const cur = rows.find((x) => x.ms === (cfg.frameDelay || 0)) || rows.find((x) => x.f === spFdFrames(cfg.frameDelay));
+  const line = (x, k) => `<tr${k === 0 ? ' class="gold"' : ''}><td><b>${x.ms}ms</b></td><td>${pct(x.b.share)}</td><td>${pct(x.b.safe)}</td>${hasMust ? `<td>${Math.round(x.b.mustBest * 100)}%</td>` : ''}<td>${x.b.sparked}</td><td><button class="chip ${k === 0 ? 'on' : ''}" data-fd-use="${x.ms}">Use</button></td></tr>`;
+  const top = rows.slice(0, 5);
+  if (cur && !top.includes(cur)) top.push(cur);
+  out.innerHTML = `<div class="panel"><h2>Suggested Frame Delay</h2>
+    <div class="score-big">${rows[0].ms}ms</div>
+    <div class="muted small">Checked ${rows.length} Frame Delays from 0 to ${SP_FD_MAX}ms with every placement and tap order at each. Ranked the same way as layouts${hasMust ? ': Must spark units first, then' : ' by'} the safe score (within 1 point, the higher spark % wins). Set Frame Delay MIN and MAX to the same value in the game.</div>
+    <table class="mini" style="margin-top:8px"><thead><tr><th>Frame Delay</th><th>Sparks</th><th>Safe score</th>${hasMust ? '<th>Must spark</th>' : ''}<th>Hits</th><th></th></tr></thead>
+    <tbody>${top.map((x) => line(x, rows.indexOf(x))).join('')}</tbody></table>
+    ${cur ? `<div class="muted small" style="margin-top:6px">Your current ${cfg.frameDelay || 0}ms: ${pct(cur.b.share)} sparks, safe score ${pct(cur.b.safe)}.</div>` : ''}
+    <button class="chip x" id="sp-fd-close" style="margin-top:6px">Close</button></div>`;
+  document.getElementById('sp-fd-close').onclick = () => { out.innerHTML = ''; };
+  out.querySelectorAll('[data-fd-use]').forEach((b) => (b.onclick = () => {
+    const x = rows.find((r) => r.ms === +b.dataset.fdUse);
+    cfg.frameDelay = x.ms; document.getElementById('sp-fd').value = x.ms;
+    applyArrangement(members, x.b.pos, x.b.tap); Team.save(); renderSpark();
+    out.querySelectorAll('tr').forEach((tr) => tr.classList.toggle('gold', tr.contains(b)));
+  }));
 }
 
 function applyArrangement(members, pos, tap) {
